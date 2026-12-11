@@ -1,37 +1,56 @@
-# Romjob.ro job listings actor
+# Romjob.ro — anunțuri de angajare (actor Apify)
 
-## Versiunea 1.0.2
+Versiunea **1.0.3**. Colectează anunțurile publice active publicate de companii pe romjob.ro, în două categorii: **Medicină umană** și filtrul **Muncă în străinătate**. Rezultatele sunt citite de motorul de piață Divizia Medicală (`motor_piata/colectare/romjob_apify.py`), care le clasifică, le deduplică și le trece în registru.
 
-- Deduplicare pe ID si URL pe baza rezultatelor deja salvate in datasetul rularii.
-- Clasificare medicala: medical, needs_review, non_medical. Categoria din URL si titlul conteaza ca semnal principal; potrivirile doar in descriere necesita verificare.
-- Locatie fara virgule duble, campuri separate pentru judet si localitate, data publicarii in format local ISO si nume de companie normalizat.
-- La refuz de acces sau HTTP 429, actorul opreste colectarea fara reincercari si pastreaza datele existente. Statusul este in cheia COLLECTION_STATUS din Key-value store. O rulare marcata access_limited nu poate fi reluata automat.
-- Pentru colectare completa, obtine accesul autorizat si limitele acceptate de sursa inainte de a extinde volumul.
+## Ce s-a schimbat în 1.0.3
 
-Actorul colecteaza anunturi publice de angajare din doua surse:
+- **Deduplicare**, inclusiv la reluarea rulării. Cheia e codul din URL (`adKey`), verificat și cu „ID anunț”. Starea rulării (`RUN_STATE`) și coada implicită supraviețuiesc unei migrări sau reporniri Apify: nicio pagină procesată nu se cere din nou și niciun anunț nu se salvează de două ori.
+- **Raportul complet al rulării** în `COLLECTION_STATUS` (vezi mai jos).
+- **Indicator explicit**: `complete: true / false`, calculat din verificări efective, nu din statusul Apify „Succeeded”.
+- **Rulare incompletă** la 401, 403, 429, o pagină de verificare (inclusiv cu cod 200), o pagină de listă goală neexplicată de paginare, anunțuri fără ID sau titlu și orice limită de pagini sau de anunțuri. La o limitare a accesului colectarea se oprește imediat, fără reîncercări.
+- **Datele separate**: `datePosted` (publicarea inițială, din datele structurate JobPosting), `publishedAtText` (textul afișat, „Valabil din …”) și `observedAt` (momentul colectării). O dată lipsă rămâne `null`.
+- **Localizarea**, separat de categoria Romjob: `locationType` = `romania` / `strainatate` / `necunoscut`, cu dovada în `locationEvidence` (țara, titlul sau locația). `locationReview: true` marchează cazurile în care doar descrierea pomenește o țară străină.
+- **Descrieri curate**: întâi descrierea din JobPosting (doar conținutul anunțului), apoi textul paginii, fără rândurile de interfață și fără „ID anunț: …”; numerele de telefon sunt eliminate. Sursa e în `descriptionSource`.
+- **Ritmul**: o singură cerere odată, cel puțin 2 secunde între cereri (implicit 3).
 
-- categoria Medicina umana
-- filtrul Munca in strainatate
+## Câmpurile unui anunț
 
-Implicit, actorul foloseste filtrul Companii. Anunturile persoanelor care isi cauta de lucru nu sunt incluse.
+`source`, `actorVersion`, `sourceCategories`, `id` (ID anunț), `adKey`, `url`, `title`, `company`, `companySource` (`pagina` / `jobposting`), `companyNormalized`, `location`, `county`, `city`, `country`, `locationType`, `locationEvidence`, `locationReview`, `datePosted`, `validThrough`, `publishedAtText`, `publishedAtLocal`, `observedAt`, `jobType`, `description`, `descriptionSource`, `salaryMentions`, `isMedical`, `medicalClassification` (`medical` / `needs_review` / `non_medical`), `medicalTermsMatched`, `medicalTermsTitle`.
 
-Pentru fiecare anunt, actorul incearca sa salveze titlul, compania, locatia, data afisata de site, tipul jobului, descrierea, mentiunile salariale, URL-ul si categoria sursa. Anunturile din strainatate sunt marcate ca medicale cand titlul sau descrierea contine unul dintre termenii medicali configurati. Anunturile din categoria Medicina umana sunt marcate automat ca medicale.
+## Raportul (`COLLECTION_STATUS`, în Key-value store)
 
-Actorul deduplica anunturile dupa identificatorul din URL si elimina formatele uzuale de numar de telefon din descriere. Nu acceseaza date de contact care necesita autentificare.
+| Câmp | Ce spune |
+|---|---|
+| `status` | `completed` (doar dacă toate verificările trec), `partial` sau `access_limited` |
+| `complete`, `completenessChecks` | indicatorul și fiecare verificare, cu detaliul ei |
+| `sources.<categorie>` | `pagesIdentified` (din paginare, sau `null`), `pagesProcessed`, `pagesFailed`, `linksFound`, `newLinks`, `lastPageLinks`, `endReason` |
+| `discovered`, `queued`, `processed`, `saved`, `alreadySaved`, `notQueuedByLimit` | anunțurile găsite, trimise la pagina de anunț, procesate, salvate, deja salvate (reluare) și necitite din cauza limitei |
+| `skipped`, `skippedTotal`, `skippedNoIdOrTitle` | anunțurile sărite, pe motiv |
+| `errorCounts`, `errors`, `failedRequests` | erorile, pe tip (`http_429`, `challenge`, `pagina_goala`…), plus primele 50 în detaliu |
+| `stopReason`, `resumedTimes` | de ce s-a oprit colectarea; de câte ori a fost reluată rularea |
 
-## Rulare locala
+`endReason`: `last_page` (sfârșitul listei, dovedit), `max_pages`, `empty_page`, `no_new_links`, `access_limited` sau `error`. O listă e completă doar cu `last_page`. Ultima pagină e dovedită când are mai puțin de 50 de anunțuri sau când paginarea arată că am trecut de ultima pagină.
 
-Necesita Node.js 20 sau mai nou.
+Rularea e **completă** doar dacă: nu există limitarea accesului, nu există limite de pagini sau de anunțuri, fiecare categorie se termină cu `last_page`, toate anunțurile trimise au fost procesate, niciunul nu a fost sărit, nu există erori și bilanțul se închide (salvate + deja salvate + sărite + peste limită ≥ găsite). Motorul refă aceste verificări din cifre și nu se bazează doar pe `complete`.
+
+## Dezvoltare și teste (offline)
 
 ```bash
-npm install
-npm start
+npm test                                   # 20 de teste, fără dependențe și fără cereri
+node scripts/reproceseaza-dataset.mjs ITEMI.json [IESIRE.json]   # regulile 1.0.3 pe un dataset deja colectat
+node scripts/raport-exemplu.mjs            # rapoarte reale (complet / partial) pentru testele motorului
 ```
 
-Actorul foloseste inputul din Apify. Pentru o rulare scurta de verificare, seteaza `maxPagesPerSource` la `1`. Pentru colectarea completa, lasa-l la `0`.
+Logica e în `src/lib.js` (fără dependențe); `src/main.js` face doar cererile, prin Crawlee. Testele folosesc un site Romjob sintetic (`test/simulator.js`), construit după structura pe care actorul o citește, și un simulator al fluxului din `main.js`. `main.js` se verifică efectiv abia la build-ul Apify, pentru că dependențele (Apify SDK, Crawlee) nu sunt instalate local.
 
-## Publicare in Apify
+## Fluxul de lucru
 
-Importa folderul actorului ca proiect in Apify, apoi ruleaza actorul. Pentru o colectare completa, actorul parcurge toate paginile active, cu o pauza intre cereri. Daca Romjob schimba structura paginilor sau limiteaza accesul automat, selectorii si ritmul de colectare pot necesita ajustari.
+VS Code (dezvoltare, teste) → GitHub (`cristiantuica01-hub/romjob-apify-actor`, ramura `main`) → Apify (build din repository-ul Git) → motorul Divizia Medicală (citire prin API, fără pornirea actorului).
 
-Respecta termenii Romjob si limiteaza frecventa rularilor la nevoia reala de actualizare.
+- Lucrul se face pe o ramură (de ex. `v1.0.3`) și intră în `main` după validare.
+- În Apify, sursa actorului se setează o singură dată pe „Git repository”; fiecare build ia codul din `main`, fără arhive ZIP.
+- Build-ul existent din Apify rămâne activ până când noua versiune e validată.
+
+## Reguli
+
+Respectă termenii Romjob și rulează doar la nevoia reală de actualizare. Nu porni colectări automate sau nelimitate fără acord și buget. Nu ocoli protecțiile sursei și nu colecta date de contact mascate sau care cer autentificare. La 401, 403, 429 sau o pagină de verificare, colectarea se oprește.

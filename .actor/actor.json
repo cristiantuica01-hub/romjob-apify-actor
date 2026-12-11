@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "romjob-jobs",
   "title": "Romjob.ro - anunturi medicale si joburi in strainatate",
-  "description": "Colecteaza anunturi publice active din Medicina umana si Munca in strainatate.",
+  "description": "Colecteaza anunturi publice active din Medicina umana si Munca in strainatate, cu raport de completitudine verificabil.",
   "version": "1.0",
   "buildTag": "latest",
   "meta": {

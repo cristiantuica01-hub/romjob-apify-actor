@@ -1,10 +1,11 @@
 {
   "name": "romjob-jobs-actor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
-  "description": "Apify actor pentru anunturi publice de joburi de pe romjob.ro",
+  "description": "Apify actor pentru anunturi publice de joburi de pe romjob.ro (Divizia Medicala, motorul de piata)",
   "scripts": {
-    "start": "node src/main.js"
+    "start": "node src/main.js",
+    "test": "node --test test/lib.test.js"
   },
   "dependencies": {
     "apify": "3.7.2",
