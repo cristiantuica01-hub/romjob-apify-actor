@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "romjob-jobs",
+  "title": "Romjob.ro - anunturi medicale si joburi in strainatate",
+  "description": "Colecteaza anunturi publice active din Medicina umana si Munca in strainatate.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "js-crawlee-cheerio"
+  },
+  "dockerfile": "../Dockerfile",
+  "input": "./INPUT_SCHEMA.json",
+  "readme": "../README.md"
+}

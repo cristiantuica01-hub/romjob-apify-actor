@@ -1,0 +1,62 @@
+{
+  "title": "Setari colectare Romjob",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "includeMedicalCategory": {
+      "title": "Colecteaza categoria Medicina umana",
+      "description": "Include ofertele active publicate de companii in categoria Medicina umana.",
+      "type": "boolean",
+      "default": true,
+      "editor": "checkbox"
+    },
+    "includeAbroadCategory": {
+      "title": "Colecteaza anunturile pentru munca in strainatate",
+      "description": "Include ofertele active publicate de companii si marcate pe Romjob ca munca in strainatate.",
+      "type": "boolean",
+      "default": true,
+      "editor": "checkbox"
+    },
+    "maxPagesPerSource": {
+      "title": "Numar maxim de pagini per sursa (0 = toate paginile)",
+      "description": "Limiteaza cate pagini de rezultate sunt parcurse pentru fiecare sursa. Foloseste 0 pentru toate paginile.",
+      "type": "integer",
+      "default": 1,
+      "minimum": 0,
+      "editor": "number"
+    },
+    "maxDetailPages": {
+      "title": "Numar maxim de pagini de anunturi (0 = toate)",
+      "description": "Limiteaza cate pagini individuale de anunt sunt extrase. Foloseste 0 pentru toate anunturile gasite.",
+      "type": "integer",
+      "default": 3,
+      "minimum": 0,
+      "editor": "number"
+    },
+    "medicalKeywords": {
+      "title": "Termeni pentru identificarea joburilor medicale in anunturile din strainatate",
+      "description": "Termeni medicali. Potrivirile doar in descriere necesita verificare manuala.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "medical", "medic", "medicina", "asistent medical", "infirmier",
+        "kinetoterapeut", "fizioterapeut", "stomat", "dentist", "farmacist",
+        "farmacie", "laborator", "clinica", "spital", "ingrijire", "nurse",
+        "doctor", "healthcare", "care assistant", "care home", "physiotherapist"
+      ],
+      "editor": "stringList"
+    },
+    "requestDelaySecs": {
+      "title": "Pauza minima intre cereri (secunde)",
+      "description": "Ritmul maxim de colectare. O pauza mai mare reduce numarul de cereri trimise catre site.",
+      "type": "integer",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 30,
+      "editor": "number"
+    }
+  },
+  "required": []
+}
