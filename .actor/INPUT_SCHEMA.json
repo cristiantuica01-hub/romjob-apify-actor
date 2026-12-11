@@ -12,14 +12,14 @@
     },
     "includeAbroadCategory": {
       "title": "Colecteaza anunturile pentru munca in strainatate",
-      "description": "Include ofertele active publicate de companii si marcate pe Romjob ca munca in strainatate.",
+      "description": "Include filtrul Romjob „Munca in strainatate”. Atentie (validare 11 dec 2026): filtrul intoarce in practica joburi din Romania; localizarea reala a fiecarui job e in campul locationType, independent de categorie.",
       "type": "boolean",
       "default": true,
       "editor": "checkbox"
     },
     "maxPagesPerSource": {
       "title": "Numar maxim de pagini per sursa (0 = toate paginile)",
-      "description": "Limiteaza cate pagini de rezultate sunt parcurse pentru fiecare sursa. Foloseste 0 pentru toate paginile.",
+      "description": "Limiteaza paginile de rezultate pe categorie. 0 = toate paginile. O rulare limitata e raportata PARTIALA si nu poate dezactiva anunturi in motor.",
       "type": "integer",
       "default": 1,
       "minimum": 0,
@@ -27,7 +27,7 @@
     },
     "maxDetailPages": {
       "title": "Numar maxim de pagini de anunturi (0 = toate)",
-      "description": "Limiteaza cate pagini individuale de anunt sunt extrase. Foloseste 0 pentru toate anunturile gasite.",
+      "description": "Limiteaza paginile de anunt citite. 0 = toate anunturile gasite. O rulare limitata e raportata PARTIALA.",
       "type": "integer",
       "default": 3,
       "minimum": 0,
@@ -41,19 +41,40 @@
         "type": "string"
       },
       "default": [
-        "medical", "medic", "medicina", "asistent medical", "infirmier",
-        "kinetoterapeut", "fizioterapeut", "stomat", "dentist", "farmacist",
-        "farmacie", "laborator", "clinica", "spital", "ingrijire", "nurse",
-        "doctor", "healthcare", "care assistant", "care home", "physiotherapist"
+        "medical",
+        "medic",
+        "medicina",
+        "asistent medical",
+        "infirmier",
+        "kinetoterapeut",
+        "fizioterapeut",
+        "stomat",
+        "dentist",
+        "farmacist",
+        "farmacie",
+        "laborator",
+        "clinica",
+        "spital",
+        "ingrijire",
+        "nurse",
+        "doctor",
+        "healthcare",
+        "care assistant",
+        "care home",
+        "physiotherapist",
+        "audiolog",
+        "optometrist",
+        "psychiatr",
+        "ophthalm"
       ],
       "editor": "stringList"
     },
     "requestDelaySecs": {
-      "title": "Pauza minima intre cereri (secunde)",
-      "description": "Ritmul maxim de colectare. O pauza mai mare reduce numarul de cereri trimise catre site.",
+      "title": "Pauza intre cereri (secunde)",
+      "description": "O singura cerere odata, cu cel putin aceasta pauza. Minimum 2 secunde. La 401, 403, 429 sau o pagina de verificare, colectarea se opreste imediat, fara reincercari.",
       "type": "integer",
-      "default": 1,
-      "minimum": 1,
+      "default": 3,
+      "minimum": 2,
       "maximum": 30,
       "editor": "number"
     }
