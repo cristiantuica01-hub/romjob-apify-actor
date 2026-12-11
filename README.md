@@ -51,6 +51,14 @@ VS Code (dezvoltare, teste) → GitHub (`cristiantuica01-hub/romjob-apify-actor`
 - În Apify, sursa actorului se setează o singură dată pe „Git repository”; fiecare build ia codul din `main`, fără arhive ZIP.
 - Build-ul existent din Apify rămâne activ până când noua versiune e validată.
 
+## Producție, versiuni noi și revenire
+
+- **În producție** rulează un build **fixat** (numărul de build Apify), nu eticheta `beta`: `../motor_piata/config.json` → `surse.romjob.productie_apify.build` (11 dec 2026: build 1.0.5 = actorul v1.0.4, commit 3d6657e). Rularea și importul: `python3 actualizeaza_apify.py romjob --porneste` din `../motor_piata/` (în Claude Code: „Actualizează anunțurile Romjob”).
+- **O versiune nouă:** modificarea aici, în VS Code → `npm test` → commit și push → Apify face singur un build `beta` → proba scurtă și validarea completă cu `actualizeaza_apify.py romjob --porneste --build <nr> --test-limitat` / `--fara-import` (nu importă) → promovarea în config, cu acordul lui Cristian, și `--sincronizeaza-task`.
+- **Revenirea:** build-ul anterior din `productie_apify.builduri_validate` (build-urile rămân în Apify), apoi `--sincronizeaza-task`; codul, cu `git revert` (etichetele `v1.0.3`, `v1.0.4`).
+- **Dacă Romjob își schimbă site-ul:** semnalele (scădere >10%, câmpuri lipsă, pagini goale sau invalide) apar în raportul fiecărei rulări; extragerea e în `src/lib.js` (fără dependențe): se repară acolo, cu un test nou pe structura nouă.
+- Detaliile: `../motor_piata/README.md`, secțiunea „romjob prin actorul Apify”.
+
 ## Reguli
 
 Respectă termenii Romjob și rulează doar la nevoia reală de actualizare. Nu porni colectări automate sau nelimitate fără acord și buget. Nu ocoli protecțiile sursei și nu colecta date de contact mascate sau care cer autentificare. La 401, 403, 429 sau o pagină de verificare, colectarea se oprește.
