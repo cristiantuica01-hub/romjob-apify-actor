@@ -1,7 +1,7 @@
-// Logica actorului Romjob v1.0.3, fara dependente (testabila offline cu `node --test`).
+// Logica actorului Romjob v1.0.4, fara dependente (testabila offline cu `node --test`).
 // main.js face doar cererile (Crawlee) si apeleaza functiile de aici.
 
-export const ACTOR_VERSION = '1.0.3';
+export const ACTOR_VERSION = '1.0.4';
 export const BASE = 'https://www.romjob.ro';
 export const PAGE_SIZE = 50;
 export const SOURCES = {
@@ -90,11 +90,35 @@ export const isAccessLimit = (reason) => /^(http_401|http_403|http_429|challenge
 
 // ------------------------------------------------------------------ date structurate (JobPosting)
 
+/**
+ * Romjob pune in JSON-LD rânduri noi si tab-uri nescăpate in interiorul textelor (descrierea). JSON.parse le
+ * respinge; Python le accepta cu strict=False. Aici le scapam doar in interiorul sirurilor, restul ramane neatins.
+ */
+export function escapeControlInStrings(src = '') {
+    let out = '';
+    let inStr = false;
+    let esc = false;
+    for (const ch of String(src)) {
+        if (inStr) {
+            if (esc) esc = false;
+            else if (ch === '\\') esc = true;
+            else if (ch === '"') inStr = false;
+            else if (ch < ' ') {
+                out += ch === '\n' ? '\\n' : ch === '\r' ? '\\r' : ch === '\t' ? '\\t'
+                    : `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`;
+                continue;
+            }
+        } else if (ch === '"') inStr = true;
+        out += ch;
+    }
+    return out;
+}
+
 export function parseJobPosting(html = '') {
     for (const m of String(html).matchAll(/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
         let data;
         try {
-            data = JSON.parse(m[1].trim());
+            data = JSON.parse(escapeControlInStrings(m[1].trim()));
         } catch {
             continue;
         }

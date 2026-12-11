@@ -1,6 +1,6 @@
 # Romjob.ro — anunțuri de angajare (actor Apify)
 
-Versiunea **1.0.3**. Colectează anunțurile publice active publicate de companii pe romjob.ro, în două categorii: **Medicină umană** și filtrul **Muncă în străinătate**. Rezultatele sunt citite de motorul de piață Divizia Medicală (`motor_piata/colectare/romjob_apify.py`), care le clasifică, le deduplică și le trece în registru.
+Versiunea **1.0.4**. Colectează anunțurile publice active publicate de companii pe romjob.ro, în două categorii: **Medicină umană** și filtrul **Muncă în străinătate**. Rezultatele sunt citite de motorul de piață Divizia Medicală (`motor_piata/colectare/romjob_apify.py`), care le clasifică, le deduplică și le trece în registru.
 
 ## Ce s-a schimbat în 1.0.3
 

@@ -1,6 +1,6 @@
-// Actorul Romjob v1.0.3. Doar cererile si stocarea; toate deciziile sunt in lib.js (testate offline).
+// Actorul Romjob v1.0.4. Doar cererile si stocarea; toate deciziile sunt in lib.js (testate offline).
 import { Actor } from 'apify';
-import { CheerioCrawler, log } from 'crawlee';
+import { CheerioCrawler, log, sleep } from 'crawlee';
 import {
     ACTOR_VERSION, SOURCES, adKey, buildReport, clean, newState, onDetailPage, onListingPage, onRequestFailed,
     selectForDetail,
@@ -72,10 +72,17 @@ if (state.stopReason === 'access_limited') {
     await finish();
 }
 
+let lastRequestAt = 0;
 const crawler = new CheerioCrawler({
     maxConcurrency: 1,
     maxRequestsPerMinute: Math.max(1, Math.floor(60 / input.requestDelaySecs)),
-    sameDomainDelaySecs: input.requestDelaySecs,
+    // pauza o facem noi, inainte de fiecare cerere (o cerere odata). sameDomainDelaySecs din Crawlee punea cererea
+    // inapoi in coada Apify, unde ramanea blocata ~60 s si, la final, una s-a pierdut (rularea din 11 dec, 9 din 10).
+    preNavigationHooks: [async () => {
+        const wait = lastRequestAt + input.requestDelaySecs * 1000 - Date.now();
+        if (wait > 0) await sleep(wait);
+        lastRequestAt = Date.now();
+    }],
     maxRequestRetries: 0, // nicio reincercare: un refuz al sursei opreste colectarea
     useSessionPool: false,
     requestHandlerTimeoutSecs: 60,

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     adKey, blockReason, buildReport, classifyLocation, cleanDescription, extractListingLinks, maxPageIdentified,
-    parseDetail, parseJobPosting, parsePublishedText,
+    escapeControlInStrings, parseDetail, parseJobPosting, parsePublishedText,
 } from '../src/lib.js';
 import { FULL, KW, adUrl, detailPage, fakeSite, listingHtml, simulate } from './simulator.js';
 
@@ -202,4 +202,15 @@ test('repornire de la zero cu datasetul deja scris (ca la v1.0.0): niciun duplic
     assert.equal(again.dataset.length, 177);
     assert.equal(new Set(again.dataset.map((d) => d.adKey)).size, 177);
     assert.equal(buildReport(again.state).alreadySaved, n);
+});
+
+test('JobPosting cu rânduri noi nescăpate in descriere (cum le pune romjob)', () => {
+    const raw = '{"@context":"https://schema.org","@type":"JobPosting","title":"Moasa",\n'
+        + '"datePosted":"2026-12-07T15:07:00+02:00","description":"Rand 1\nRand 2\tcu tab"}';
+    assert.throws(() => JSON.parse(raw));
+    const html = `<script type="application/ld+json">${raw}</script>`;
+    const jp = parseJobPosting(html);
+    assert.equal(jp.datePosted, '2026-12-07T15:07:00+02:00');
+    assert.equal(jp.description, 'Rand 1\nRand 2\tcu tab');
+    assert.equal(escapeControlInStrings('{"a":"x\\"y"}'), '{"a":"x\\"y"}');
 });
