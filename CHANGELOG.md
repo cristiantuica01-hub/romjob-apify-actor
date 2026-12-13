@@ -1,5 +1,13 @@
 # Modificări
 
+## 1.1.0 — 13 decembrie 2026
+
+Acoperirea categoriei (cererea lui Cristian, 13 dec):
+
+- **Filtrul `commercial=true` devine opțional** (`commercialOnly`, oprit implicit). Până la 1.0.4 era mereu în URL-urile de listă; lista filtrată avea 135 de anunțuri în Medicină umană (11 dec), față de ~348 în aceeași categorie fără filtru (citirea clasică a motorului, 7 dec). Fără filtru, URL-ul e cel al citirii clasice plus `pagesize=50`.
+- **Sfârșitul listei**: o pagină cu mai puțin de 50 de anunțuri e ultima doar dacă paginarea nu arată pagini după ea (altfel, dacă site-ul ar ignora `pagesize`, lista s-ar fi oprit după prima pagină).
+- `input.commercialOnly` apare în `COLLECTION_STATUS`. Două teste noi (23 în total).
+
 ## 1.0.4 — 11 decembrie 2026
 
 Corecturi după prima rulare limitată pe Apify (rularea `PbmQH8fIpV5kXbCPA`, build 1.0.1 din v1.0.3):

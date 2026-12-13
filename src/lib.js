@@ -1,13 +1,24 @@
-// Logica actorului Romjob v1.0.4, fara dependente (testabila offline cu `node --test`).
+// Logica actorului Romjob v1.1.0, fara dependente (testabila offline cu `node --test`).
 // main.js face doar cererile (Crawlee) si apeleaza functiile de aici.
 
-export const ACTOR_VERSION = '1.0.4';
+export const ACTOR_VERSION = '1.1.0';
 export const BASE = 'https://www.romjob.ro';
 export const PAGE_SIZE = 50;
+// Pana la v1.0.4 URL-urile aveau mereu filtrul Romjob commercial=true. Lista filtrata avea 135 de anunturi (11 dec 2026),
+// fata de ~348 in aceeasi categorie fara filtru (citirea clasica a motorului, 7 dec). Din v1.1.0 filtrul e optional
+// (commercialOnly), oprit implicit: aceeasi lista ca citirea clasica, plus pagesize.
 export const SOURCES = {
-    'medicina-umana': `${BASE}/anunturi/locuri-de-munca/medicina-umana/?commercial=true&pagesize=${PAGE_SIZE}`,
-    'munca-in-strainatate': `${BASE}/anunturi/?commercial=true&jobabroadonly=true&pagesize=${PAGE_SIZE}`,
+    'medicina-umana': `${BASE}/anunturi/locuri-de-munca/medicina-umana/?pagesize=${PAGE_SIZE}`,
+    'munca-in-strainatate': `${BASE}/anunturi/?jobabroadonly=true&pagesize=${PAGE_SIZE}`,
 };
+
+/** URL-ul paginii de lista `pageNo` a categoriei; commercialOnly adauga filtrul Romjob commercial=true. */
+export function listingUrl(label, pageNo = 1, commercialOnly = false) {
+    const url = new URL(SOURCES[label]);
+    if (commercialOnly) url.searchParams.set('commercial', 'true');
+    if (pageNo > 1) url.searchParams.set('pag', String(pageNo));
+    return url.toString();
+}
 const MAX_ERRORS_LISTED = 50;
 
 // ------------------------------------------------------------------ text
@@ -343,7 +354,7 @@ export function newState({ input, runId = null, startedAt = new Date().toISOStri
     return {
         actorVersion: ACTOR_VERSION, runId, startedAt, finishedAt: null, resumedTimes: 0,
         input: { sources: input.sources, maxPagesPerSource: input.maxPagesPerSource, maxDetailPages: input.maxDetailPages,
-            requestDelaySecs: input.requestDelaySecs },
+            requestDelaySecs: input.requestDelaySecs, commercialOnly: Boolean(input.commercialOnly) },
         sources,
         discovered: {}, // adKey -> { url, sourceCategories }
         queued: [], // adKey-uri trimise la pagina de anunt
@@ -413,7 +424,9 @@ export function onListingPage(state, { label, pageNo, statusCode, html }) {
         src.endReason = beyondKnownEnd ? 'last_page' : 'no_new_links';
         return { nextPage: false, newKeys };
     }
-    if (links.length < PAGE_SIZE) {
+    // o pagina cu mai putin de PAGE_SIZE anunturi e ultima, doar daca paginarea nu arata pagini dupa ea
+    // (daca site-ul ar ignora pagesize, lista nu se mai opreste dupa prima pagina)
+    if (links.length < PAGE_SIZE && !(src.pagesIdentified && pageNo < src.pagesIdentified)) {
         src.endReason = 'last_page';
         return { nextPage: false, newKeys };
     }

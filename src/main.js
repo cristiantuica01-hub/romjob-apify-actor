@@ -1,9 +1,9 @@
-// Actorul Romjob v1.0.4. Doar cererile si stocarea; toate deciziile sunt in lib.js (testate offline).
+// Actorul Romjob v1.1.0. Doar cererile si stocarea; toate deciziile sunt in lib.js (testate offline).
 import { Actor } from 'apify';
 import { CheerioCrawler, log, sleep } from 'crawlee';
 import {
-    ACTOR_VERSION, SOURCES, adKey, buildReport, clean, newState, onDetailPage, onListingPage, onRequestFailed,
-    selectForDetail,
+    ACTOR_VERSION, adKey, buildReport, clean, newState, onDetailPage, onListingPage, onRequestFailed,
+    listingUrl, selectForDetail,
 } from './lib.js';
 
 const DEFAULT_KEYWORDS = ['medic', 'infirmi', 'kineto', 'fizioterapeut', 'physio', 'stomat', 'dentar', 'dentist', 'dental',
@@ -25,6 +25,7 @@ const input = {
     maxDetailPages: Number.isInteger(raw.maxDetailPages) && raw.maxDetailPages > 0 ? raw.maxDetailPages : 0,
     // ritmul: minimum 2 secunde intre cereri, o singura cerere odata
     requestDelaySecs: Math.max(2, Number.isFinite(raw.requestDelaySecs) ? raw.requestDelaySecs : 3),
+    commercialOnly: raw.commercialOnly === true, // filtrul Romjob commercial=true; oprit implicit din v1.1.0
 };
 const keywords = Array.isArray(raw.medicalKeywords) && raw.medicalKeywords.length ? raw.medicalKeywords : DEFAULT_KEYWORDS;
 const { actorRunId } = Actor.getEnv();
@@ -100,9 +101,7 @@ const crawler = new CheerioCrawler({
                 return;
             }
             if (res.nextPage) {
-                const next = new URL(SOURCES[label]);
-                next.searchParams.set('pag', String(pageNo + 1));
-                await c.addRequests([{ url: next.toString(), uniqueKey: `list:${label}:${pageNo + 1}`,
+                await c.addRequests([{ url: listingUrl(label, pageNo + 1, state.input.commercialOnly), uniqueKey: `list:${label}:${pageNo + 1}`,
                     userData: { kind: 'list', label, pageNo: pageNo + 1 } }], { forefront: true });
             }
             const toFetch = selectForDetail(state, res.newKeys, savedKeys);
@@ -128,8 +127,9 @@ const crawler = new CheerioCrawler({
 });
 
 log.info(`Romjob v${ACTOR_VERSION}. Categorii: ${sources.join(', ')}; pagini max ${input.maxPagesPerSource || 'toate'}, `
-    + `anunturi max ${input.maxDetailPages || 'toate'}, pauza ${input.requestDelaySecs}s.`);
-await crawler.addRequests(sources.map((label) => ({ url: SOURCES[label], uniqueKey: `list:${label}:1`,
+    + `anunturi max ${input.maxDetailPages || 'toate'}, pauza ${input.requestDelaySecs}s, `
+    + `filtrul commercial ${state.input.commercialOnly ? 'pornit' : 'oprit'}.`);
+await crawler.addRequests(sources.map((label) => ({ url: listingUrl(label, 1, state.input.commercialOnly), uniqueKey: `list:${label}:1`,
     userData: { kind: 'list', label, pageNo: 1 } })));
 await crawler.run();
 await finish();

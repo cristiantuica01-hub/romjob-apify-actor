@@ -1,6 +1,6 @@
 {
   "name": "romjob-jobs-actor",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "type": "module",
   "description": "Apify actor pentru anunturi publice de joburi de pe romjob.ro (Divizia Medicala, motorul de piata)",
   "scripts": {

@@ -5,7 +5,7 @@
   "properties": {
     "includeMedicalCategory": {
       "title": "Colecteaza categoria Medicina umana",
-      "description": "Include ofertele active publicate de companii in categoria Medicina umana.",
+      "description": "Include anunturile active din categoria Medicina umana (toate, sau doar cele cu filtrul commercial, vezi mai jos).",
       "type": "boolean",
       "default": true,
       "editor": "checkbox"
@@ -68,6 +68,13 @@
         "ophthalm"
       ],
       "editor": "stringList"
+    },
+    "commercialOnly": {
+      "title": "Doar anunturile cu filtrul Romjob „commercial”",
+      "description": "Adauga commercial=true in URL-urile de lista (cum faceau versiunile pana la 1.0.4). Oprit implicit: lista completa a categoriei, ca citirea clasica a motorului. 11 dec 2026: cu filtrul, 135 de anunturi in Medicina umana; fara filtru, ~348 (7 dec).",
+      "type": "boolean",
+      "default": false,
+      "editor": "checkbox"
     },
     "requestDelaySecs": {
       "title": "Pauza intre cereri (secunde)",

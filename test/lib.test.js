@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     adKey, blockReason, buildReport, classifyLocation, cleanDescription, extractListingLinks, maxPageIdentified,
-    escapeControlInStrings, parseDetail, parseJobPosting, parsePublishedText,
+    escapeControlInStrings, listingUrl, parseDetail, parseJobPosting, parsePublishedText,
 } from '../src/lib.js';
 import { FULL, KW, adUrl, detailPage, fakeSite, listingHtml, simulate } from './simulator.js';
 
@@ -213,4 +213,22 @@ test('JobPosting cu rânduri noi nescăpate in descriere (cum le pune romjob)', 
     assert.equal(jp.datePosted, '2026-12-07T15:07:00+02:00');
     assert.equal(jp.description, 'Rand 1\nRand 2\tcu tab');
     assert.equal(escapeControlInStrings('{"a":"x\\"y"}'), '{"a":"x\\"y"}');
+});
+
+test('URL-urile de lista: fara filtrul commercial implicit, cu el doar la cerere (v1.1.0)', () => {
+    assert.equal(listingUrl('medicina-umana'), 'https://www.romjob.ro/anunturi/locuri-de-munca/medicina-umana/?pagesize=50');
+    assert.equal(listingUrl('medicina-umana', 3), 'https://www.romjob.ro/anunturi/locuri-de-munca/medicina-umana/?pagesize=50&pag=3');
+    assert.equal(listingUrl('medicina-umana', 2, true),
+        'https://www.romjob.ro/anunturi/locuri-de-munca/medicina-umana/?pagesize=50&commercial=true&pag=2');
+    assert.equal(listingUrl('munca-in-strainatate'), 'https://www.romjob.ro/anunturi/?jobabroadonly=true&pagesize=50');
+    assert.ok(!listingUrl('munca-in-strainatate', 1, false).includes('commercial'));
+});
+
+test('pagina cu sub 50 de anunturi, dar paginarea arata pagini dupa ea: lista continua', () => {
+    const site = fakeSite({ med: [50, 20, 30], abroad: [10], overlap: 0 });
+    const rep = buildReport(simulate(site, FULL).state);
+    assert.equal(rep.sources['medicina-umana'].pagesProcessed, 3);
+    assert.equal(rep.sources['medicina-umana'].newLinks, 100);
+    assert.equal(rep.sources['medicina-umana'].endReason, 'last_page');
+    assert.equal(rep.status, 'completed');
 });
